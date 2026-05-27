@@ -46,3 +46,16 @@ jobs:
       - name: Build and upload (release)
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
         run: ./build.sh -u
+
+      - name: Archive build logs
+        if: always()
+        run: |
+          [ -d logs ] && zip -r build-logs.zip logs/ || true
+
+      - name: Upload build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build-logs.zip
+          if-no-files-found: ignore
